@@ -2,244 +2,472 @@
 # -*- coding: utf-8 -*-
 """
 AD-ecc-brain 模块注册表
-
-管理全部 47 个 ECC 模块的实例、状态与依赖关系。
-与 AD-mlnf-mem 的 module_registry 风格完全统一。
-
-特性:
-- 模块实例注册与检索
-- 模块运行状态追踪（ACTIVE / DEGRADED / STOPPED）
-- 批量初始化与状态汇总
-- 模块间依赖校验
+ECC 认知大脑 · 47个模块完整注册
 
 版本：V1.0
 原创提出者：文波福
 开源协议：CC BY 4.0
+
+模块编号采用 ad-ecc-01 至 ad-ecc-47，连续无断号。
+每个条目包含：模块编号、中文名称、所属分区、核心职责摘要。
+与 AD-mlnf-mem 的 module_registry 风格完全统一。
 """
 
-from typing import Dict, Any, Optional, List
+from typing import Dict, Optional, Tuple, List
 
 
-class ModuleRegistry:
-    """ECC 模块注册表"""
-    
-    def __init__(self):
-        self._modules: Dict[str, Any] = {}
-        self._status: Dict[str, str] = {}
-        self._dependencies: Dict[str, List[str]] = {}
-    
-    def register(self, module_id: str, instance: Any,
-                 depends_on: Optional[List[str]] = None) -> None:
-        """注册模块实例"""
-        self._modules[module_id] = instance
-        self._status[module_id] = "ACTIVE"
-        if depends_on:
-            self._dependencies[module_id] = depends_on
-        print(f"[ModuleRegistry] 注册模块: {module_id}")
-    
-    def get(self, module_id: str) -> Optional[Any]:
-        """获取模块实例"""
-        return self._modules.get(module_id)
-    
-    def set_status(self, module_id: str, status: str) -> None:
-        """更新模块状态"""
-        if module_id in self._modules:
-            self._status[module_id] = status
-    
-    def get_status(self, module_id: str) -> str:
-        """获取模块状态"""
-        return self._status.get(module_id, "UNKNOWN")
-    
-    def get_all_modules(self) -> Dict[str, Any]:
-        """获取所有模块实例"""
-        return self._modules.copy()
-    
-    def get_all_statuses(self) -> Dict[str, str]:
-        """获取所有模块状态"""
-        return self._status.copy()
-    
-    def get_module_count(self) -> int:
-        """获取已注册模块数量"""
-        return len(self._modules)
-    
-    def list_all_modules(self) -> List[str]:
-        """列出所有已注册模块编号"""
-        return sorted(self._modules.keys())
-    
-    def check_dependencies(self) -> List[str]:
-        """校验模块依赖，返回缺失的模块编号列表"""
-        missing = []
-        for module_id, deps in self._dependencies.items():
-            for dep in deps:
-                if dep not in self._modules:
-                    missing.append(f"{module_id} → {dep}")
-        return missing
+# ============================================================
+# 模块注册表：ad-ecc-01 至 ad-ecc-47
+# ============================================================
+
+MODULE_REGISTRY: Dict[str, Tuple[str, str, str]] = {
+    # ========================
+    # 分区一：核心认知模块（ad-ecc-01 至 ad-ecc-12）
+    # ========================
+    "ad-ecc-01": (
+        "情境解析模块",
+        "一、核心认知模块",
+        "全局感知入口，世界模型查询中枢，将多模态原始信号转为结构化场景图谱，输出场景综合认知报告"
+    ),
+    "ad-ecc-02": (
+        "目标管理模块",
+        "一、核心认知模块",
+        "导航接收与全局路径规划中枢，负责多渠道路径目的地接收、全局路径生成、动态更新与补能站点插入"
+    ),
+    "ad-ecc-03": (
+        "因果推理模块",
+        "一、核心认知模块",
+        "基于场景综合认知与目标历史轨迹，预测各交通参与者未来行为概率分布，生成多条候选行驶方案"
+    ),
+    "ad-ecc-04": (
+        "心智模拟模块",
+        "一、核心认知模块",
+        "对候选行驶方案进行四维推演评估（安全/合规/效率/舒适），量化风险与收益，完成多方案择优与能源约束校验"
+    ),
+    "ad-ecc-05": (
+        "伦理仲裁模块",
+        "一、核心认知模块",
+        "全域安全最高管控单元，基于核心公理执行全链路决策终审、风险拦截、紧急闭锁、安全审计，拥有全局最高否决权"
+    ),
+    "ad-ecc-06": (
+        "类比迁移模块",
+        "一、核心认知模块",
+        "跨场景能力泛化、经验复用、乡村非铺装道路决策适配，提升陌生环境与新路况的适应能力"
+    ),
+    "ad-ecc-07": (
+        "工作记忆模块",
+        "一、核心认知模块",
+        "全局短期上下文缓存中枢，存储推理中间数据、任务时序状态，任务结束后自动清空，有效数据沉淀至长期记忆"
+    ),
+    "ad-ecc-08": (
+        "元认知模块",
+        "一、核心认知模块",
+        "自我觉察与自省中枢，负责置信度综合计算、安全降级等级判定与降级动作执行监督，识别自身能力边界"
+    ),
+    "ad-ecc-09": (
+        "内生动机模块",
+        "一、核心认知模块",
+        "自主意向生成单元，基于能源状态焦虑、环境困境、能力缺口、探索诉求，自主生成补能、求助、探索与终局返航目标"
+    ),
+    "ad-ecc-10": (
+        "社会心智模块",
+        "一、核心认知模块",
+        "道路参与者情绪意图感知接口，为因果推理与伦理仲裁提供路上人员实时情绪状态与行为意图预判数据"
+    ),
+    "ad-ecc-11": (
+        "抽象创造模块",
+        "一、核心认知模块",
+        "高阶认知能力预留单元，负责规则归纳、经验聚类、技能组合、创新方案生成，当前版本空载"
+    ),
+    "ad-ecc-12": (
+        "资源全域调度模块",
+        "一、核心认知模块",
+        "全局中枢，ECC内部资源总控、跨系统唯一对外网关，统筹算力内存、权限管控、主权闭锁、清障分级求助、V2X协同通信、全域审计与熔断防护"
+    ),
+
+    # ========================
+    # 分区二：决策输出（ad-ecc-13 至 ad-ecc-16）
+    # ========================
+    "ad-ecc-13": (
+        "决策输出单元",
+        "二、决策输出",
+        "将最优方案转化为标准化目标级行驶意图，经伦理仲裁校验后统一下发"
+    ),
+    "ad-ecc-14": (
+        "标准化意图格式封装单元",
+        "二、决策输出",
+        "按规定格式封装行驶意图（巡航/避险/变道/路口/补能），统一输出至运动小脑"
+    ),
+    "ad-ecc-15": (
+        "驾驶风格适配单元",
+        "二、决策输出",
+        "依据用户设定风格（平顺舒适/标准通勤/高效通行）调整决策参数，所有风格参数不超过法规与物理常识库硬约束"
+    ),
+    "ad-ecc-16": (
+        "意图下发接口单元",
+        "二、决策输出",
+        "将最终行驶意图下发至运动小脑（AD-mcc-cerebellum），仅输出目标级意图，禁止直接操控车辆硬件"
+    ),
+
+    # ========================
+    # 分区三：车辆状态管理（ad-ecc-17 至 ad-ecc-19）
+    # ========================
+    "ad-ecc-17": (
+        "车辆基础状态感知单元",
+        "三、车辆状态管理",
+        "持续接收BMS、胎压、故障码、车外温度、灯光状态等车辆自身非驾驶环境信息"
+    ),
+    "ad-ecc-18": (
+        "续航里程估算单元",
+        "三、车辆状态管理",
+        "基于SOC/油耗与当前工况动态估算剩余续航，输出能源分级预警（绿色/黄色/橙色/红色）"
+    ),
+    "ad-ecc-19": (
+        "故障分级判定单元",
+        "三、车辆状态管理",
+        "按L0-L4五级标准判定全车故障等级，输出对应处置指令，L3级禁止启动自动驾驶，L4级禁止启动任何驾驶模式"
+    ),
+
+    # ========================
+    # 分区四：系统运维与日志追溯（ad-ecc-20 至 ad-ecc-23）
+    # ========================
+    "ad-ecc-20": (
+        "决策摘要生成单元",
+        "四、系统运维与日志追溯",
+        "为每个关键决策生成结构化追溯记录，含决策时间戳、场景快照哈希、触发主因、引用法规条目、候选方案排名、置信度评分"
+    ),
+    "ad-ecc-21": (
+        "冷启动全车自检编排单元",
+        "四、系统运维与日志追溯",
+        "按自检清单逐项执行上电自检，管控启动流程，任一关键模块自检失败则禁止进入就绪状态"
+    ),
+    "ad-ecc-22": (
+        "OTA升级管控单元",
+        "四、系统运维与日志追溯",
+        "管理升级包下载、升级前快照、升级执行、升级后校验与回滚，确保升级期间禁止启动车辆"
+    ),
+    "ad-ecc-23": (
+        "行车日志与责任判定数据留存单元",
+        "四、系统运维与日志追溯",
+        "事故前后完整行车数据锁定存储，≥3年不可覆写，含决策摘要序列、传感器原始数据、降级事件记录"
+    ),
+
+    # ========================
+    # 分区五：乡村道路专项（ad-ecc-24 至 ad-ecc-28）
+    # ========================
+    "ad-ecc-24": (
+        "非铺装道路场景识别单元",
+        "五、乡村非铺装道路专项",
+        "识别泥土/碎石/沙土等非铺装路面类型，输出道路特征标签与可通行宽度，联动世界模型进行路面属性判定"
+    ),
+    "ad-ecc-25": (
+        "路面可通过性判定单元",
+        "五、乡村非铺装道路专项",
+        "判定泥泞深度、涉水深度、路面宽度、结构性损坏、坡度等是否满足通过条件，输出不可通行标记或限速建议"
+    ),
+    "ad-ecc-26": (
+        "窄路会车策略单元",
+        "五、乡村非铺装道路专项",
+        "在道路宽度不足场景下，搜索会车避让点，计算双方到达时间，生成让行决策（本车让行/对向让行）"
+    ),
+    "ad-ecc-27": (
+        "坑洼障碍局部避让单元",
+        "五、乡村非铺装道路专项",
+        "基于世界模型路面高度异常标注，进行局部微偏避让，偏移量不超过道路边界且偏移前确认对向无来车"
+    ),
+    "ad-ecc-28": (
+        "无标线路段虚拟车道划分单元",
+        "五、乡村非铺装道路专项",
+        "基于道路几何中线与自然边界动态生成虚拟车道中心线与左右边界，默认靠右行驶，弯道处向弯道外侧偏移"
+    ),
+
+    # ========================
+    # 分区六：驾驶场景分类（ad-ecc-29）
+    # ========================
+    "ad-ecc-29": (
+        "驾驶场景分类单元",
+        "六、驾驶场景分类",
+        "融合世界模型道路属性、交通参与者分布、天气光照条件等多维度特征，对当前驾驶场景进行实时分类（高速巡航/城区路口/泊车低速/特殊环境/通用驾驶/乡村道路）"
+    ),
+
+    # ========================
+    # 分区七：路权与调度专项（ad-ecc-30 至 ad-ecc-34）
+    # ========================
+    "ad-ecc-30": (
+        "多目标路权排序单元",
+        "七、路权与调度专项（ECC-12展开）",
+        "根据法定路权与预设避让优先级铁律，对所有交通参与者进行统一排序，输出不可逾越的避让顺序基准"
+    ),
+    "ad-ecc-31": (
+        "障碍物清障分级求助单元",
+        "七、路权与调度专项（ECC-12展开）",
+        "执行五层分级求助流程：自主绕行→可移动性评估→求助车内人员→求助路人→远程车主→上报云端"
+    ),
+    "ad-ecc-32": (
+        "车载辅助设备管控单元",
+        "七、路权与调度专项（ECC-12展开）",
+        "统一管理车载辅助设备（无人机、微型清障机器人等）的上电自检、任务下发、执行监控、电量管理与紧急召回"
+    ),
+    "ad-ecc-33": (
+        "远程车主通信单元",
+        "七、路权与调度专项（ECC-12展开）",
+        "自动驾驶车辆与远程车主的唯一双向通信通道，负责推送场景快照与决策选项，接收并安全校验车主远程指令"
+    ),
+    "ad-ecc-34": (
+        "V2X协同通信接口单元",
+        "七、路权与调度专项（ECC-12展开）",
+        "V2X消息接收与发送的统一对外接口，所有V2X信号须与车载传感器交叉验证后方可采信"
+    ),
+
+    # ========================
+    # 分区八：感知专项（ad-ecc-35 至 ad-ecc-36）
+    # ========================
+    "ad-ecc-35": (
+        "特种车辆检测与让行单元",
+        "八、感知专项",
+        "持续监听并检测特种应急车辆的声光信号，确认后立即触发强制让行逻辑，严格执行《道路交通安全法》第五十三条"
+    ),
+    "ad-ecc-36": (
+        "施工区与事故现场识别及应对单元",
+        "八、感知专项",
+        "实时识别施工区域与事故现场，评估影响程度并生成标准化应对策略（降速通过/借道绕行/停车等待/重新规划）"
+    ),
+
+    # ========================
+    # 分区九：决策专项（ad-ecc-37 至 ad-ecc-40）
+    # ========================
+    "ad-ecc-37": (
+        "环岛通行决策单元",
+        "九、决策专项",
+        "实时识别环岛结构，依据环岛内车辆优先铁律，生成进入前的让行决策、进入时机判断、环岛内车道选择与驶出轨迹"
+    ),
+    "ad-ecc-38": (
+        "匝道汇入汇出决策单元",
+        "九、决策专项",
+        "在高速公路匝道区域生成安全平顺的汇入与汇出决策，评估主路车流间隙，选择最佳汇入时机，提前变道至最右侧车道汇出"
+    ),
+    "ad-ecc-39": (
+        "无保护左转决策单元",
+        "九、决策专项",
+        "在没有专用左转信号灯的路口安全执行左转操作，实时评估对向直行车流与左侧行人间隙，严格执行转弯让直行法定路权"
+    ),
+    "ad-ecc-40": (
+        "高速公路编队行驶单元",
+        "九、决策专项",
+        "实现车辆间的动态编队行驶，自动保持安全跟车距离与速度同步，降低空气阻力提升续航，确保可随时脱离编队应对突发状况"
+    ),
+
+    # ========================
+    # 分区十：安全专项（ad-ecc-41 至 ad-ecc-43）
+    # ========================
+    "ad-ecc-41": (
+        "紧急制动预触发单元",
+        "十、安全专项",
+        "在潜在碰撞风险达到不可逆状态前，提前执行制动系统预填充、预警信号触发、安全带预收紧等主动安全准备动作"
+    ),
+    "ad-ecc-42": (
+        "碰撞后自动响应单元",
+        "十、安全专项",
+        "碰撞或安全气囊触发后立即执行标准化响应流程：紧急停车开启双闪、车门解锁、高压断电、上报救援、锁定事故数据"
+    ),
+    "ad-ecc-43": (
+        "数据记录与事故重建单元",
+        "十、安全专项",
+        "统一管理全生命周期数据记录与存储，碰撞等安全事件发生时锁定相关数据不可覆写，导出标准化事故重建数据包"
+    ),
+
+    # ========================
+    # 分区十一：系统运维与传感器健康（ad-ecc-44 至 ad-ecc-46）
+    # ========================
+    "ad-ecc-44": (
+        "传感器自清洁与维护单元",
+        "十一、系统运维与传感器健康",
+        "持续监控各外部感知传感器的视野状态与表面清洁度，自动触发对应清洁流程，清洁失败时执行传感器降级策略"
+    ),
+    "ad-ecc-45": (
+        "冷启动全车自检编排单元",
+        "十一、系统运维与传感器健康",
+        "在车辆每次上电启动时按自检清单逐项对全车关键系统执行上电自检与健康评估，判定车辆是否具备启动自动驾驶的条件"
+    ),
+    "ad-ecc-46": (
+        "OTA升级管控单元",
+        "十一、系统运维与传感器健康",
+        "全生命周期管理自动驾驶系统的固件与软件空中升级，负责升级包下载校验、升级前全量备份、升级后回归测试与失败自动回滚"
+    ),
+
+    # ========================
+    # 分区十二：人机交互与乘客体验（ad-ecc-47）
+    # ========================
+    "ad-ecc-47": (
+        "乘客舒适度评估与调节单元",
+        "十二、人机交互与乘客体验",
+        "实时评估车辆行驶过程中的多维舒适性指标，动态生成舒适度约束参数下发至运动小脑，优化乘客乘坐体验"
+    ),
+}
 
 
-# ==================== 全局注册表 ====================
+# ============================================================
+# 查询接口
+# ============================================================
 
-ecc_registry = ModuleRegistry()
-
-
-# ==================== 模块清单（47个） ====================
-
-MODULE_LIST = [
-    # 核心认知模块 (01-12)
-    "ad-ecc-01", "ad-ecc-02", "ad-ecc-03", "ad-ecc-04",
-    "ad-ecc-05", "ad-ecc-06", "ad-ecc-07", "ad-ecc-08",
-    "ad-ecc-09", "ad-ecc-10", "ad-ecc-11", "ad-ecc-12",
-    # 决策输出 (13-16)
-    "ad-ecc-13", "ad-ecc-14", "ad-ecc-15", "ad-ecc-16",
-    # 车辆状态管理 (17-19)
-    "ad-ecc-17", "ad-ecc-18", "ad-ecc-19",
-    # 系统运维 (20-23)
-    "ad-ecc-20", "ad-ecc-21", "ad-ecc-22", "ad-ecc-23",
-    # 乡村道路专项 (24-28)
-    "ad-ecc-24", "ad-ecc-25", "ad-ecc-26", "ad-ecc-27", "ad-ecc-28",
-    # 驾驶场景分类 (29)
-    "ad-ecc-29",
-    # ECC-12 专项展开 (30-34)
-    "ad-ecc-30", "ad-ecc-31", "ad-ecc-32", "ad-ecc-33", "ad-ecc-34",
-    # 感知专项 (35-36)
-    "ad-ecc-35", "ad-ecc-36",
-    # 决策专项 (37-40)
-    "ad-ecc-37", "ad-ecc-38", "ad-ecc-39", "ad-ecc-40",
-    # 安全专项 (41-43)
-    "ad-ecc-41", "ad-ecc-42", "ad-ecc-43",
-    # 系统运维与传感器 (44-46)
-    "ad-ecc-44", "ad-ecc-45", "ad-ecc-46",
-    # 人机交互与乘客体验 (47)
-    "ad-ecc-47",
-]
+def get_module_info(module_id: str) -> Optional[Tuple[str, str, str]]:
+    """
+    查询指定模块信息
+    
+    Args:
+        module_id: 模块编号，如 "ad-ecc-01"
+        
+    Returns:
+        (名称, 分区, 职责摘要) 或 None
+    """
+    return MODULE_REGISTRY.get(module_id)
 
 
-def get_module_info(module_id: str) -> Optional[Dict[str, Any]]:
-    """获取模块基本信息"""
-    info_map = {
-        "ad-ecc-01": {"name": "情境解析模块", "zone": "核心认知"},
-        "ad-ecc-02": {"name": "目标管理模块", "zone": "核心认知"},
-        "ad-ecc-03": {"name": "因果推理模块", "zone": "核心认知"},
-        "ad-ecc-04": {"name": "心智模拟模块", "zone": "核心认知"},
-        "ad-ecc-05": {"name": "伦理仲裁模块", "zone": "核心认知"},
-        "ad-ecc-06": {"name": "类比迁移模块", "zone": "核心认知"},
-        "ad-ecc-07": {"name": "工作记忆模块", "zone": "核心认知"},
-        "ad-ecc-08": {"name": "元认知模块", "zone": "核心认知"},
-        "ad-ecc-09": {"name": "内生动机模块", "zone": "核心认知"},
-        "ad-ecc-10": {"name": "社会心智模块", "zone": "核心认知"},
-        "ad-ecc-11": {"name": "抽象创造模块", "zone": "核心认知"},
-        "ad-ecc-12": {"name": "资源全域调度模块", "zone": "核心认知"},
-        "ad-ecc-13": {"name": "决策输出单元", "zone": "决策输出"},
-        "ad-ecc-14": {"name": "标准化意图格式封装单元", "zone": "决策输出"},
-        "ad-ecc-15": {"name": "驾驶风格适配单元", "zone": "决策输出"},
-        "ad-ecc-16": {"name": "意图下发接口单元", "zone": "决策输出"},
-        "ad-ecc-17": {"name": "车辆基础状态感知单元", "zone": "车辆状态管理"},
-        "ad-ecc-18": {"name": "续航里程估算单元", "zone": "车辆状态管理"},
-        "ad-ecc-19": {"name": "故障分级判定单元", "zone": "车辆状态管理"},
-        "ad-ecc-20": {"name": "决策摘要生成单元", "zone": "系统运维"},
-        "ad-ecc-21": {"name": "冷启动全车自检编排单元", "zone": "系统运维"},
-        "ad-ecc-22": {"name": "OTA升级管控单元", "zone": "系统运维"},
-        "ad-ecc-23": {"name": "行车日志与责任判定数据留存单元", "zone": "系统运维"},
-        "ad-ecc-24": {"name": "非铺装道路场景识别单元", "zone": "乡村道路"},
-        "ad-ecc-25": {"name": "路面可通过性判定单元", "zone": "乡村道路"},
-        "ad-ecc-26": {"name": "窄路会车策略单元", "zone": "乡村道路"},
-        "ad-ecc-27": {"name": "坑洼障碍局部避让单元", "zone": "乡村道路"},
-        "ad-ecc-28": {"name": "无标线路段虚拟车道划分单元", "zone": "乡村道路"},
-        "ad-ecc-29": {"name": "驾驶场景分类单元", "zone": "场景分类"},
-        "ad-ecc-30": {"name": "多目标路权排序单元", "zone": "路权与调度"},
-        "ad-ecc-31": {"name": "障碍物清障分级求助单元", "zone": "路权与调度"},
-        "ad-ecc-32": {"name": "车载辅助设备管控单元", "zone": "路权与调度"},
-        "ad-ecc-33": {"name": "远程车主通信单元", "zone": "路权与调度"},
-        "ad-ecc-34": {"name": "V2X协同通信接口单元", "zone": "路权与调度"},
-        "ad-ecc-35": {"name": "特种车辆检测与让行单元", "zone": "感知专项"},
-        "ad-ecc-36": {"name": "施工区与事故现场识别及应对单元", "zone": "感知专项"},
-        "ad-ecc-37": {"name": "环岛通行决策单元", "zone": "决策专项"},
-        "ad-ecc-38": {"name": "匝道汇入汇出决策单元", "zone": "决策专项"},
-        "ad-ecc-39": {"name": "无保护左转决策单元", "zone": "决策专项"},
-        "ad-ecc-40": {"name": "高速公路编队行驶单元", "zone": "决策专项"},
-        "ad-ecc-41": {"name": "紧急制动预触发单元", "zone": "安全专项"},
-        "ad-ecc-42": {"name": "碰撞后自动响应单元", "zone": "安全专项"},
-        "ad-ecc-43": {"name": "数据记录与事故重建单元", "zone": "安全专项"},
-        "ad-ecc-44": {"name": "传感器自清洁与维护单元", "zone": "传感器运维"},
-        "ad-ecc-45": {"name": "冷启动全车自检编排单元", "zone": "传感器运维"},
-        "ad-ecc-46": {"name": "OTA升级管控单元", "zone": "传感器运维"},
-        "ad-ecc-47": {"name": "乘客舒适度评估与调节单元", "zone": "人机交互"},
-    }
-    return info_map.get(module_id)
+def list_all_modules() -> List[str]:
+    """列出所有模块编号（按编号排序）"""
+    return sorted(MODULE_REGISTRY.keys())
 
 
 def get_module_count() -> int:
     """获取模块总数"""
-    return len(MODULE_LIST)
+    return len(MODULE_REGISTRY)
 
 
-def list_all_modules() -> List[str]:
-    """列出所有模块编号"""
-    return MODULE_LIST.copy()
+def get_modules_by_zone(zone: str) -> Dict[str, Tuple[str, str, str]]:
+    """
+    按分区筛选模块
+    
+    Args:
+        zone: 分区名称关键词，如 "核心认知模块"
+        
+    Returns:
+        符合条件的模块字典
+    """
+    return {
+        mid: info for mid, info in MODULE_REGISTRY.items()
+        if zone in info[1]
+    }
 
 
-# ==================== 单元测试 ====================
+# ============================================================
+# 单元测试
+# ============================================================
 
 if __name__ == "__main__":
     print("=" * 60)
-    print("ModuleRegistry 模块注册表 单元测试")
+    print("AD-ecc-brain 模块注册表 单元测试")
     print("=" * 60)
     
     passed, failed = 0, 0
     
-    # TC-REG-01: 模块总数
-    print("\n[TC-REG-01] 模块总数为47")
+    # --- TC-REG-01: 注册表应包含47个模块 ---
+    print("\n[TC-REG-01] 注册表应包含47个模块")
     try:
-        assert get_module_count() == 47
+        assert get_module_count() == 47, f"期望47，实际{get_module_count()}"
         print("   ✅ PASS")
         passed += 1
     except Exception as e:
         print(f"   ❌ FAIL: {e}")
         failed += 1
     
-    # TC-REG-02: 模块信息查询
-    print("\n[TC-REG-02] 模块信息查询")
+    # --- TC-REG-02: 查询ad-ecc-01模块信息 ---
+    print("\n[TC-REG-02] 查询ad-ecc-01模块信息")
     try:
         info = get_module_info("ad-ecc-01")
-        assert info is not None
-        assert info["name"] == "情境解析模块"
-        assert info["zone"] == "核心认知"
+        assert info is not None, "ad-ecc-01应存在"
+        name, zone, role = info
+        assert name == "情境解析模块", f"名称不匹配: {name}"
+        assert "核心认知模块" in zone, f"分区不匹配: {zone}"
         print("   ✅ PASS")
         passed += 1
     except Exception as e:
         print(f"   ❌ FAIL: {e}")
         failed += 1
     
-    # TC-REG-03: 注册与状态管理
-    print("\n[TC-REG-03] 注册与状态管理")
+    # --- TC-REG-03: 编号ad-ecc-01至ad-ecc-47连续 ---
+    print("\n[TC-REG-03] 编号ad-ecc-01至ad-ecc-47连续")
     try:
-        registry = ModuleRegistry()
-        registry.register("ad-ecc-01", "instance_01")
-        registry.register("ad-ecc-03", "instance_03")
-        assert registry.get_module_count() == 2
-        assert registry.get("ad-ecc-01") == "instance_01"
-        registry.set_status("ad-ecc-01", "DEGRADED")
-        assert registry.get_status("ad-ecc-01") == "DEGRADED"
+        all_ids = list_all_modules()
+        expected = [f"ad-ecc-{i:02d}" for i in range(1, 48)]
+        assert all_ids == expected, f"编号不连续或格式错误"
         print("   ✅ PASS")
         passed += 1
     except Exception as e:
         print(f"   ❌ FAIL: {e}")
         failed += 1
     
-    # TC-REG-04: 依赖校验
-    print("\n[TC-REG-04] 依赖校验")
+    # --- TC-REG-04: 各分区模块数量正确 ---
+    print("\n[TC-REG-04] 各分区模块数量正确")
     try:
-        registry = ModuleRegistry()
-        registry.register("ad-ecc-01", "inst_01")
-        registry.register("ad-ecc-03", "inst_03", depends_on=["ad-ecc-01", "ad-ecc-99"])
-        missing = registry.check_dependencies()
-        assert len(missing) == 1
-        assert "ad-ecc-99" in missing[0]
+        zones_and_counts = {
+            "核心认知模块": 12,
+            "决策输出": 4,
+            "车辆状态管理": 3,
+            "系统运维与日志追溯": 4,
+            "乡村非铺装道路专项": 5,
+            "驾驶场景分类": 1,
+            "路权与调度专项": 5,
+            "感知专项": 2,
+            "决策专项": 4,
+            "安全专项": 3,
+            "传感器健康": 3,
+            "人机交互": 1,
+        }
+        for zone, expected_count in zones_and_counts.items():
+            actual = get_modules_by_zone(zone)
+            assert len(actual) == expected_count, (
+                f"分区'{zone}'应有{expected_count}个模块，实际{len(actual)}"
+            )
         print("   ✅ PASS")
         passed += 1
     except Exception as e:
         print(f"   ❌ FAIL: {e}")
         failed += 1
     
+    # --- TC-REG-05: 关键模块存在且职责不为空 ---
+    print("\n[TC-REG-05] 关键模块存在且职责不为空")
+    try:
+        key_modules = [
+            "ad-ecc-01", "ad-ecc-05", "ad-ecc-08", "ad-ecc-12",
+            "ad-ecc-29", "ad-ecc-35", "ad-ecc-39", "ad-ecc-41",
+            "ad-ecc-42", "ad-ecc-47"
+        ]
+        for mid in key_modules:
+            info = get_module_info(mid)
+            assert info is not None, f"{mid} 不存在"
+            name, zone, role = info
+            assert len(name) > 0, f"{mid} 名称为空"
+            assert len(zone) > 0, f"{mid} 分区为空"
+            assert len(role) > 10, f"{mid} 职责摘要过短: {role}"
+        print("   ✅ PASS")
+        passed += 1
+    except Exception as e:
+        print(f"   ❌ FAIL: {e}")
+        failed += 1
+    
+    # --- TC-REG-06: 伦理仲裁标记为最高否决权 ---
+    print("\n[TC-REG-06] ECC-05伦理仲裁标记为最高否决权")
+    try:
+        _, _, role = get_module_info("ad-ecc-05")
+        assert "最高否决权" in role or "否决" in role, f"伦理仲裁职责应提及否决权: {role}"
+        print("   ✅ PASS")
+        passed += 1
+    except Exception as e:
+        print(f"   ❌ FAIL: {e}")
+        failed += 1
+    
+    # --- TC-REG-07: ECC-11抽象创造标记为当前空载 ---
+    print("\n[TC-REG-07] ECC-11抽象创造标记为当前空载")
+    try:
+        _, _, role = get_module_info("ad-ecc-11")
+        assert "空载" in role or "预留" in role, f"抽象创造应标记为空载或预留: {role}"
+        print("   ✅ PASS")
+        passed += 1
+    except Exception as e:
+        print(f"   ❌ FAIL: {e}")
+        failed += 1
+    
+    # --- 测试结果汇总 ---
     print("\n" + "=" * 60)
     print(f"测试结果: {passed} PASS, {failed} FAIL")
     print("=" * 60)
