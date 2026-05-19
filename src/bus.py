@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-AD-mlnf-mem 内部总线 MemoryBus
+AD-ecc-brain 内部总线 MemoryBus
 
-为双漏斗记忆中枢 51 个模块提供松耦合的标准化通信层。
-在完整系统中，MemoryBus 由中间件实现（如 ZeroMQ / DDS / 共享内存）。
-此处为最小可运行实现，用于模块联调、单元测试和最小闭环验证。
+为 ECC 认知大脑 47 个模块提供松耦合的标准化通信层。
+同时兼容 AD-mlnf-mem 记忆中枢的消息格式，实现跨系统通信。
 
 特性:
 - 点对点消息投递（模块间精确通信）
 - 广播消息（一对多）
-- 消息优先级队列（紧急/高/普通三级）
+- 消息优先级队列（紧急/高/普通/低 四级）
 - 消息日志记录与统计
 - 模块注册与回调机制
+- 请求-响应关联追踪
 
-与 HR-mlnf-mem 的 MemoryBus 风格统一，增加优先级队列和更完善的统计功能。
+与 AD-mlnf-mem 的 MemoryBus 风格完全统一。
 """
 
 from typing import Dict, List, Any, Callable, Optional, Tuple
@@ -36,63 +36,89 @@ class MessagePriority(Enum):
 
 
 class MessageType(Enum):
-    """AD-mlnf-mem 消息类型枚举"""
-    # 顶层调度
-    MODE_SWITCH = "mode_switch"
-    GLOBAL_DISPATCH = "global_dispatch"
+    """AD-ecc-brain 消息类型枚举（兼容 AD-mlnf-mem）"""
+    # === ECC 内部消息 ===
+    # 感知与认知
+    SCENE_COGNITION = "scene_cognition"
+    GLOBAL_ROUTE = "global_route"
+    CAUSAL_REASONING = "causal_reasoning"
+    MENTAL_SIMULATION = "mental_simulation"
+    ETHICS_ARBITRATION = "ethics_arbitration"
+    ANALOGY_MIGRATION = "analogy_migration"
+    METACOGNITION = "metacognition"
+    ENDOGENOUS_MOTIVE = "endogenous_motive"
+    SOCIAL_MIND = "social_mind"
     
-    # 漏斗一：驾驶员画像
-    DRIVER_ID_RESULT = "driver_id_result"
-    SLOT_ACTIVATE = "slot_activate"
-    SLOT_CREATE = "slot_create"
-    SLOT_DELETE = "slot_delete"
-    BEHAVIOR_OBSERVE = "behavior_observe"
-    BEHAVIOR_JUDGE = "behavior_judge"
-    STATISTICS_REPORT = "statistics_report"
-    REMINDER_GENERATE = "reminder_generate"
+    # 决策输出
+    DECISION_OUTPUT = "decision_output"
+    DRIVING_INTENT = "driving_intent"
+    STYLE_ADAPT = "style_adapt"
     
-    # 漏斗二：自成长经验
-    EXPERIENCE_WRITE = "experience_write"
-    EXPERIENCE_QUERY = "experience_query"
-    PROMOTION_CANDIDATE = "promotion_candidate"
-    PROMOTION_EXECUTE = "promotion_execute"
-    FORGET_CANDIDATE = "forget_candidate"
-    FORGET_EXECUTE = "forget_execute"
-    MERGE_REQUEST = "merge_request"
-    ARBITRATION_REQUEST = "arbitration_request"
-    ARBITRATION_RESULT = "arbitration_result"
+    # 车辆状态
+    VEHICLE_STATUS = "vehicle_status"
+    ENERGY_RANGE = "energy_range"
+    FAULT_GRADE = "fault_grade"
     
-    # 重要度计算
-    I_VALUE_UPDATE = "i_value_update"
-    S_VALUE_CALC = "s_value_calc"
-    V_VALUE_CALC = "v_value_calc"
-    C_VALUE_UPDATE = "c_value_update"
-    I0_ASSIGN = "i0_assign"
-    WEIGHT_CONFIG = "weight_config"
-    I_REFRESH_TRIGGER = "i_refresh_trigger"
+    # 系统运维
+    DECISION_SUMMARY = "decision_summary"
+    COLD_START_CHECK = "cold_start_check"
+    OTA_UPGRADE = "ota_upgrade"
+    DRIVING_LOG = "driving_log"
     
-    # 外挂模块
+    # 乡村道路专项
+    UNPAVED_SCENE = "unpaved_scene"
+    TRAVERSABILITY = "traversability"
+    NARROW_MEETING = "narrow_meeting"
+    POTHOLE_AVOIDANCE = "pothole_avoidance"
+    VIRTUAL_LANE = "virtual_lane"
+    
+    # 场景分类
+    SCENE_CLASSIFY = "scene_classify"
+    
+    # 路权与调度
+    RIGHT_OF_WAY = "right_of_way"
+    OBSTACLE_CLEARANCE = "obstacle_clearance"
+    AUX_DEVICE_CTRL = "aux_device_ctrl"
+    REMOTE_OWNER_COMM = "remote_owner_comm"
+    V2X_COMM = "v2x_comm"
+    
+    # 感知专项
+    EMERGENCY_VEHICLE_DETECT = "emergency_vehicle_detect"
+    WORKZONE_ACCIDENT = "workzone_accident"
+    
+    # 决策专项
+    ROUNDABOUT_DECISION = "roundabout_decision"
+    RAMP_MERGE_EXIT = "ramp_merge_exit"
+    UNPROTECTED_LEFT_TURN = "unprotected_left_turn"
+    PLATOON_DRIVING = "platoon_driving"
+    
+    # 安全专项
+    PRE_TRIGGER_BRAKE = "pre_trigger_brake"
+    POST_CRASH_RESPONSE = "post_crash_response"
+    DATA_RECORDING = "data_recording"
+    
+    # 传感器运维
+    SENSOR_CLEANING = "sensor_cleaning"
+    COLD_START_SELF_CHECK = "cold_start_self_check"
+    OTA_UPGRADE_CTRL = "ota_upgrade_ctrl"
+    
+    # 人机交互
+    PASSENGER_COMFORT = "passenger_comfort"
+    REMOTE_MONITORING = "remote_monitoring"
+    
+    # === 跨系统消息（与 AD-mlnf-mem 对齐） ===
+    MEMORY_QUERY = "memory_query"
+    MEMORY_WRITE = "memory_write"
+    MEMORY_ACK = "memory_ack"
     WM_QUERY = "wm_query"
-    WM_UPDATE = "wm_update"
     LAW_QUERY = "law_query"
-    LAW_APPEND = "law_append"
     EMOTION_QUERY = "emotion_query"
-    QUESTION_SUBMIT = "question_submit"
-    QUESTION_QUERY = "question_query"
     
-    # 运维
-    QUOTA_ALERT = "quota_alert"
-    BATCH_CLEAN = "batch_clean"
-    ARCHIVE_REQUEST = "archive_request"
-    ARCHIVE_CONFIRM = "archive_confirm"
-    IMPORT_EXPORT = "import_export"
-    CHANGE_LOG = "change_log"
-    
-    # 安全
+    # === 安全 ===
     SAFETY_EVENT = "safety_event"
     EMERGENCY_SHUTDOWN = "emergency_shutdown"
     
-    # 通用
+    # === 通用 ===
     STATUS_REPORT = "status_report"
     ACK = "ack"
     ERROR = "error"
@@ -110,7 +136,7 @@ class BusMessage:
     payload: Dict[str, Any] = field(default_factory=dict)
     priority: MessagePriority = MessagePriority.NORMAL
     timestamp: float = field(default_factory=time.time)
-    correlation_id: Optional[str] = None  # 关联请求ID，用于请求-响应匹配
+    correlation_id: Optional[str] = None
 
 
 @dataclass
@@ -132,42 +158,37 @@ class MemoryBus:
     """
     MemoryBus 内部总线
     
-    为 AD-mlnf-mem 51 个模块提供松耦合的通信层。
+    为 AD-ecc-brain 47 个模块提供松耦合的通信层。
     支持点对点消息投递、广播、优先级队列和消息日志。
     
     使用示例:
         bus = MemoryBus()
-        bus.register_module("ad-01", my_callback)
-        bus.send("ad-01", "ad-02", MessageType.EXPERIENCE_QUERY, 
+        bus.register_module("ad-ecc-01", my_callback)
+        bus.send("ad-ecc-01", "ad-ecc-03", MessageType.SCENE_COGNITION,
                  payload={"scene": "highway"}, priority=MessagePriority.HIGH)
     """
     
-    MAX_LOG_SIZE = 2000          # 消息日志最大保留条数
-    MAX_PENDING_PER_MODULE = 500  # 每个模块收件箱最大未处理消息数
+    MAX_LOG_SIZE = 2000
+    MAX_PENDING_PER_MODULE = 500
     
     def __init__(self):
-        # 模块收件箱：按优先级分队列
         self._inboxes: Dict[str, Dict[MessagePriority, deque]] = defaultdict(
             lambda: {p: deque() for p in MessagePriority}
         )
-        # 模块回调
         self._subscribers: Dict[str, Callable] = {}
-        # 消息日志
         self._message_log: List[BusMessage] = []
-        # 统计
         self._stats = BusStats()
         self._start_time = time.time()
-        # 请求-响应追踪
         self._pending_requests: Dict[str, BusMessage] = {}
         
-        print("[MemoryBus] AD-mlnf-mem 内部总线初始化完成")
+        print("[MemoryBus] AD-ecc-brain 内部总线初始化完成")
     
     # ========== 模块管理 ==========
     
     def register_module(self, module_id: str, callback: Optional[Callable] = None) -> None:
         self._subscribers[module_id] = callback
         self._stats.registered_modules = len(self._subscribers)
-        print(f"[MemoryBus] 注册模块: {module_id}")
+        print(f"[MemoryBus] 注册模块: {module_id} (总计 {self._stats.registered_modules} 个)")
     
     def unregister_module(self, module_id: str) -> None:
         if module_id in self._subscribers:
@@ -175,6 +196,7 @@ class MemoryBus:
             if module_id in self._inboxes:
                 del self._inboxes[module_id]
             self._stats.registered_modules = len(self._subscribers)
+            print(f"[MemoryBus] 注销模块: {module_id}")
     
     # ========== 消息发送 ==========
     
@@ -279,3 +301,107 @@ class MemoryBus:
     
     def _generate_msg_id(self) -> str:
         return f"msg-{uuid.uuid4().hex[:12]}"
+
+
+# ==================== 单元测试 ====================
+
+if __name__ == "__main__":
+    print("=" * 60)
+    print("MemoryBus 内部总线 单元测试")
+    print("=" * 60)
+    
+    passed, failed = 0, 0
+    
+    # TC-BUS-01: 点对点消息投递
+    print("\n[TC-BUS-01] 发送点对点消息")
+    try:
+        bus = MemoryBus()
+        bus.register_module("ad-ecc-01")
+        bus.register_module("ad-ecc-03")
+        msg_id = bus.send("ad-ecc-01", "ad-ecc-03", MessageType.SCENE_COGNITION,
+                          payload={"scene": "highway"})
+        messages = bus.poll("ad-ecc-03")
+        assert len(messages) == 1
+        assert messages[0].payload["scene"] == "highway"
+        print("   ✅ PASS")
+        passed += 1
+    except Exception as e:
+        print(f"   ❌ FAIL: {e}")
+        failed += 1
+    
+    # TC-BUS-02: 广播
+    print("\n[TC-BUS-02] 广播消息")
+    try:
+        bus = MemoryBus()
+        bus.register_module("ad-ecc-01")
+        bus.register_module("ad-ecc-03")
+        bus.register_module("ad-ecc-05")
+        msg_ids = bus.broadcast("ad-ecc-01", MessageType.SAFETY_EVENT,
+                                payload={"alert": "test"})
+        assert len(msg_ids) == 2
+        print("   ✅ PASS")
+        passed += 1
+    except Exception as e:
+        print(f"   ❌ FAIL: {e}")
+        failed += 1
+    
+    # TC-BUS-03: 优先级队列
+    print("\n[TC-BUS-03] 消息优先级排序")
+    try:
+        bus = MemoryBus()
+        bus.register_module("ad-ecc-01")
+        bus.register_module("ad-ecc-02")
+        bus.send("ad-ecc-01", "ad-ecc-02", MessageType.STATUS_REPORT, priority=MessagePriority.LOW)
+        bus.send("ad-ecc-01", "ad-ecc-02", MessageType.SAFETY_EVENT, priority=MessagePriority.CRITICAL)
+        bus.send("ad-ecc-01", "ad-ecc-02", MessageType.SCENE_COGNITION, priority=MessagePriority.HIGH)
+        messages = bus.poll_all("ad-ecc-02")
+        assert messages[0].priority == MessagePriority.CRITICAL
+        assert messages[1].priority == MessagePriority.HIGH
+        assert messages[2].priority == MessagePriority.LOW
+        print("   ✅ PASS")
+        passed += 1
+    except Exception as e:
+        print(f"   ❌ FAIL: {e}")
+        failed += 1
+    
+    # TC-BUS-04: 请求-响应
+    print("\n[TC-BUS-04] 请求-响应关联ID")
+    try:
+        bus = MemoryBus()
+        bus.register_module("ad-ecc-01")
+        bus.register_module("ad-ecc-06")
+        msg_id, corr_id = bus.request("ad-ecc-01", "ad-ecc-06", MessageType.MEMORY_QUERY,
+                                       payload={"scene": "urban"})
+        requests = bus.poll("ad-ecc-06")
+        assert len(requests) == 1
+        assert requests[0].correlation_id == corr_id
+        resp_id = bus.respond(requests[0], MessageType.MEMORY_ACK,
+                              payload={"result": "found"})
+        responses = bus.poll("ad-ecc-01")
+        assert len(responses) == 1
+        assert responses[0].correlation_id == corr_id
+        print("   ✅ PASS")
+        passed += 1
+    except Exception as e:
+        print(f"   ❌ FAIL: {e}")
+        failed += 1
+    
+    # TC-BUS-05: 统计
+    print("\n[TC-BUS-05] 总线统计")
+    try:
+        bus = MemoryBus()
+        bus.register_module("ad-ecc-01")
+        bus.register_module("ad-ecc-02")
+        bus.send("ad-ecc-01", "ad-ecc-02", MessageType.SAFETY_EVENT, priority=MessagePriority.CRITICAL)
+        stats = bus.get_stats()
+        assert stats.total_sent == 1
+        assert stats.registered_modules == 2
+        print("   ✅ PASS")
+        passed += 1
+    except Exception as e:
+        print(f"   ❌ FAIL: {e}")
+        failed += 1
+    
+    print("\n" + "=" * 60)
+    print(f"测试结果: {passed} PASS, {failed} FAIL")
+    print("=" * 60)
